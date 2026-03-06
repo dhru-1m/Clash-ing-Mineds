@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { Sparkles, Eye, EyeOff, ChefHat } from 'lucide-react';
+import { Sparkles, Eye, EyeOff, ChefHat, UtensilsCrossed } from 'lucide-react';
 
 export default function Signup() {
     const { register } = useAuth();
     const navigate = useNavigate();
+    const [selectedRole, setSelectedRole] = useState('owner');
     const [form, setForm] = useState({
         name: '', restaurantName: '', city: '', email: '', password: '', confirmPassword: ''
     });
@@ -14,10 +15,12 @@ export default function Signup() {
     const [loading, setLoading] = useState(false);
     const [showPw, setShowPw] = useState(false);
 
+    const isCustomer = selectedRole === 'customer';
+
     const validate = () => {
         const e = {};
         if (!form.name.trim()) e.name = 'Name is required';
-        if (!form.restaurantName.trim()) e.restaurantName = 'Restaurant name is required';
+        if (!isCustomer && !form.restaurantName.trim()) e.restaurantName = 'Restaurant name is required';
         if (!form.email.trim()) e.email = 'Email is required';
         if (!/\S+@\S+\.\S+/.test(form.email)) e.email = 'Invalid email';
         if (form.password.length < 6) e.password = 'Min 6 chars';
@@ -32,8 +35,22 @@ export default function Signup() {
         if (!validate()) return;
         setLoading(true);
         try {
-            await register({ name: form.name, email: form.email, password: form.password, restaurantName: form.restaurantName, city: form.city });
-            navigate('/dashboard');
+            const payload = {
+                name: form.name,
+                email: form.email,
+                password: form.password,
+                role: selectedRole,
+            };
+            if (!isCustomer) {
+                payload.restaurantName = form.restaurantName;
+                payload.city = form.city;
+            }
+            const result = await register(payload);
+            if (result.user?.role === 'customer') {
+                navigate('/order');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             setServerError(err.response?.data?.error || 'Registration failed');
         } finally {
@@ -63,13 +80,23 @@ export default function Signup() {
                         width: 80, height: 80, borderRadius: 'var(--radius-lg)', background: 'var(--accent-subtle)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem'
                     }}>
-                        <ChefHat size={40} color="var(--accent)" />
+                        {isCustomer
+                            ? <UtensilsCrossed size={40} color="var(--accent)" />
+                            : <ChefHat size={40} color="var(--accent)" />
+                        }
                     </div>
                     <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-3xl)', marginBottom: '1rem', color: '#EEF0F6' }}>
-                        Join <span style={{ color: 'var(--accent)' }}>PetpoojaPulse</span>
+                        {isCustomer ? (
+                            <>Order from <span style={{ color: 'var(--accent)' }}>Spice Route</span></>
+                        ) : (
+                            <>Join <span style={{ color: 'var(--accent)' }}>PetpoojaPulse</span></>
+                        )}
                     </h2>
                     <p style={{ color: '#9AA5BE', lineHeight: 1.7, fontSize: 'var(--text-sm)' }}>
-                        Start discovering hidden revenue in your menu data. Set up takes less than 2 minutes.
+                        {isCustomer
+                            ? 'Place orders using voice or text. Speak in English, Hindi, or Hinglish!'
+                            : 'Start discovering hidden revenue in your menu data. Set up takes less than 2 minutes.'
+                        }
                     </p>
                 </div>
             </div>
@@ -86,7 +113,45 @@ export default function Signup() {
                     </Link>
 
                     <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-3xl)', marginBottom: '0.5rem' }}>Create account</h1>
-                    <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: 'var(--text-sm)' }}>Set up your restaurant profile</p>
+                    <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', fontSize: 'var(--text-sm)' }}>Choose how you'd like to use PetpoojaPulse</p>
+
+                    {/* Role Toggle */}
+                    <div style={{
+                        display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '1.5rem',
+                    }}>
+                        <button type="button" onClick={() => setSelectedRole('owner')} style={{
+                            padding: '0.9rem 0.75rem',
+                            borderRadius: 'var(--radius-md)',
+                            border: selectedRole === 'owner' ? '2px solid var(--accent)' : '2px solid var(--border, #2A3449)',
+                            background: selectedRole === 'owner' ? 'rgba(232,151,44,0.1)' : 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem',
+                            transition: 'all 0.2s ease',
+                        }}>
+                            <ChefHat size={24} color={selectedRole === 'owner' ? 'var(--accent)' : 'var(--text-muted)'} />
+                            <span style={{
+                                fontSize: 'var(--text-sm)', fontWeight: 600,
+                                color: selectedRole === 'owner' ? 'var(--accent-text, #FFB84D)' : 'var(--text-secondary)',
+                            }}>Restaurant Owner</span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Analytics & Dashboard</span>
+                        </button>
+                        <button type="button" onClick={() => setSelectedRole('customer')} style={{
+                            padding: '0.9rem 0.75rem',
+                            borderRadius: 'var(--radius-md)',
+                            border: selectedRole === 'customer' ? '2px solid var(--accent)' : '2px solid var(--border, #2A3449)',
+                            background: selectedRole === 'customer' ? 'rgba(232,151,44,0.1)' : 'transparent',
+                            cursor: 'pointer',
+                            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.4rem',
+                            transition: 'all 0.2s ease',
+                        }}>
+                            <UtensilsCrossed size={24} color={selectedRole === 'customer' ? 'var(--accent)' : 'var(--text-muted)'} />
+                            <span style={{
+                                fontSize: 'var(--text-sm)', fontWeight: 600,
+                                color: selectedRole === 'customer' ? 'var(--accent-text, #FFB84D)' : 'var(--text-secondary)',
+                            }}>Customer</span>
+                            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Place Orders</span>
+                        </button>
+                    </div>
 
                     {serverError && (
                         <div style={{
@@ -102,20 +167,25 @@ export default function Signup() {
                             <input className={`input ${errors.name ? 'input-error' : ''}`} placeholder="Your name" value={form.name} onChange={e => set('name', e.target.value)} id="signup-name" />
                             {errors.name && <div className="error-text">{errors.name}</div>}
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                            <div>
-                                <label className="input-label">Restaurant</label>
-                                <input className={`input ${errors.restaurantName ? 'input-error' : ''}`} placeholder="Your restaurant" value={form.restaurantName} onChange={e => set('restaurantName', e.target.value)} id="signup-restaurant" />
-                                {errors.restaurantName && <div className="error-text">{errors.restaurantName}</div>}
+
+                        {/* Restaurant fields — only for owners */}
+                        {!isCustomer && (
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+                                <div>
+                                    <label className="input-label">Restaurant</label>
+                                    <input className={`input ${errors.restaurantName ? 'input-error' : ''}`} placeholder="Your restaurant" value={form.restaurantName} onChange={e => set('restaurantName', e.target.value)} id="signup-restaurant" />
+                                    {errors.restaurantName && <div className="error-text">{errors.restaurantName}</div>}
+                                </div>
+                                <div>
+                                    <label className="input-label">City</label>
+                                    <input className="input" placeholder="Mumbai, Delhi..." value={form.city} onChange={e => set('city', e.target.value)} id="signup-city" />
+                                </div>
                             </div>
-                            <div>
-                                <label className="input-label">City</label>
-                                <input className="input" placeholder="Mumbai, Delhi..." value={form.city} onChange={e => set('city', e.target.value)} id="signup-city" />
-                            </div>
-                        </div>
+                        )}
+
                         <div style={{ marginBottom: '1rem' }}>
                             <label className="input-label">Email</label>
-                            <input type="email" className={`input ${errors.email ? 'input-error' : ''}`} placeholder="you@restaurant.com" value={form.email} onChange={e => set('email', e.target.value)} id="signup-email" />
+                            <input type="email" className={`input ${errors.email ? 'input-error' : ''}`} placeholder={isCustomer ? 'you@email.com' : 'you@restaurant.com'} value={form.email} onChange={e => set('email', e.target.value)} id="signup-email" />
                             {errors.email && <div className="error-text">{errors.email}</div>}
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
@@ -140,7 +210,7 @@ export default function Signup() {
                         </div>
                         <button type="submit" className="btn btn-primary" disabled={loading} id="signup-submit"
                             style={{ width: '100%', fontSize: 'var(--text-base)' }}>
-                            {loading ? 'Creating account...' : 'Create Account'}
+                            {loading ? 'Creating account...' : (isCustomer ? 'Create Customer Account' : 'Create Owner Account')}
                         </button>
                     </form>
 

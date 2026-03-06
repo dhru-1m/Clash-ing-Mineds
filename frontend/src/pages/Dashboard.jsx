@@ -9,21 +9,21 @@ import QuadrantChart from '../components/dashboard/QuadrantChart.jsx';
 import TopPerformers from '../components/dashboard/TopPerformers.jsx';
 import MarginTable from '../components/dashboard/MarginTable.jsx';
 import CombosPage from '../components/dashboard/ComboSuggestions.jsx';
+import LiveOrderStats from '../components/dashboard/LiveOrderStats.jsx';
 import PriceRecommendations from '../components/dashboard/PriceRecommendations.jsx';
-import VoiceOrderPanel from '../components/voice/VoiceOrderPanel.jsx';
+
 import LiveOrders from './LiveOrders.jsx';
 import { useOrders } from '../context/OrderContext.jsx';
 import { formatDate } from '../utils/formatters.js';
 import {
     LayoutDashboard, BarChart3, Zap, DollarSign, FileText,
     Upload, LogOut, Sparkles, Gem, ChevronLeft, ChevronRight,
-    Download, Trash2, Moon, Sun, Mic, ClipboardList
+    Download, Trash2, Moon, Sun, ClipboardList
 } from 'lucide-react';
 
 const TABS = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'live-orders', label: 'Live Orders', icon: ClipboardList, badge: true },
-    { id: 'voice-order', label: 'Voice Order', icon: Mic },
     { id: 'analysis', label: 'Menu Analysis', icon: BarChart3 },
     { id: 'combos', label: 'Combos', icon: Zap },
     { id: 'pricing', label: 'Pricing', icon: DollarSign },
@@ -106,27 +106,52 @@ export default function Dashboard({ initialTab }) {
             </div>
         );
 
-        if (!report) {
+        if (tab === 'overview' && !report) {
             return (
-                <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
-                    <Upload size={48} color="var(--text-muted)" style={{ marginBottom: '1rem' }} />
-                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-2xl)', marginBottom: '0.75rem' }}>
-                        No Analysis Data Yet
-                    </h2>
-                    <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 400, margin: '0 auto 1.5rem', fontSize: 'var(--text-sm)' }}>
-                        Upload your menu and sales CSV files to run the intelligence engine and see insights.
-                    </p>
-                    <button className="btn btn-primary btn-lg" onClick={() => setShowUpload(true)}>
-                        <Upload size={18} /> Upload CSV Data
-                    </button>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }} className="animate-fade-in">
+                    <LiveOrderStats />
+                    <div style={{ textAlign: 'center', padding: '3rem 2rem', background: 'var(--bg-elevated)', borderRadius: 'var(--radius-lg)', border: '1px dashed var(--border)' }}>
+                        <Upload size={40} color="var(--text-muted)" style={{ marginBottom: '1rem' }} />
+                        <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-xl)', marginBottom: '0.75rem' }}>
+                            No Menu Analysis Yet
+                        </h2>
+                        <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem', maxWidth: 400, margin: '0 auto 1.5rem', fontSize: 'var(--text-sm)' }}>
+                            Upload your menu and sales CSV files to run the intelligence engine and see insights.
+                        </p>
+                        <button className="btn btn-primary btn-lg" onClick={() => setShowUpload(true)}>
+                            <Upload size={18} /> Upload CSV Data
+                        </button>
+                    </div>
                 </div>
             );
+        }
+
+        // Combos and Pricing show their own empty states — handle before null guard
+        if (tab === 'combos' && !report) {
+            return (
+                <CombosPage combos={[]} comboSummary={null} loading={false} />
+            );
+        }
+        if (tab === 'pricing' && !report) {
+            return (
+                <div className="animate-fade-in" style={{ textAlign: 'center', padding: '5rem 2rem' }}>
+                    <span style={{ fontSize: '3rem' }}>📊</span>
+                    <h2 style={{ fontFamily: 'var(--font-display)', marginTop: '1rem', marginBottom: '0.5rem' }}>No Pricing Data Yet</h2>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: 'var(--text-sm)', marginBottom: '1.5rem' }}>Upload your menu and sales CSV to generate price recommendations.</p>
+                    <button className="btn btn-primary" onClick={() => setShowUpload(true)}><Upload size={16} /> Upload CSV</button>
+                </div>
+            );
+        }
+
+        if (!report) {
+            return null;
         }
 
         switch (tab) {
             case 'overview':
                 return (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }} className="animate-fade-in">
+                        <LiveOrderStats />
                         <RevenueUpliftCard summary={report.summary} />
                         <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '1rem' }}>
                             <QuadrantChart items={report.all_items} />

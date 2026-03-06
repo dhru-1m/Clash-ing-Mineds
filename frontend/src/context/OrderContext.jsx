@@ -7,14 +7,22 @@ export const useOrders = () => useContext(OrderContext);
 
 export const OrderProvider = ({ children }) => {
     const [orders, setOrders] = useState([]);
+    const [doneOrders, setDoneOrders] = useState([]);
     const [lastUpdated, setLastUpdated] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const fetchLiveOrders = useCallback(async () => {
         try {
-            const res = await api.get('/orders/live');
-            setOrders(res.data);
+            // Fetch active orders (pending/confirmed/preparing)
+            const liveRes = await api.get('/orders/live');
+            setOrders(liveRes.data);
+
+            // Fetch recently completed/cancelled orders (limit to last few)
+            const historyRes = await api.get('/orders/history');
+            // Show only the latest 10 done orders
+            setDoneOrders((historyRes.data || []).slice(0, 10));
+
             setLastUpdated(new Date());
             setError(null);
         } catch (err) {
@@ -44,6 +52,7 @@ export const OrderProvider = ({ children }) => {
 
     const value = {
         orders,
+        doneOrders,
         lastUpdated,
         loading,
         error,

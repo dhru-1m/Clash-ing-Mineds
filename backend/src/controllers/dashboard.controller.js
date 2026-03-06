@@ -1,5 +1,6 @@
 import AnalysisReport from '../models/AnalysisReport.model.js';
 import SalesRecord from '../models/SalesRecord.model.js';
+import MenuItem from '../models/MenuItem.model.js';
 
 export const getOverview = async (req, res) => {
     try {
@@ -139,5 +140,63 @@ export const getHeatmap = async (req, res) => {
         res.json(heatmap);
     } catch (error) {
         res.status(500).json({ error: 'Failed to fetch heatmap data' });
+    }
+};
+
+// ── Admin approves a price recommendation → updates MenuItem.selling_price ────
+export const approvePricing = async (req, res) => {
+    try {
+        const { item_name, new_price, label } = req.body;
+        if (!item_name || !new_price) {
+            return res.status(400).json({ error: 'item_name and new_price are required' });
+        }
+
+        // Find and update the menu item
+        const existing = await MenuItem.findOne({ item_name: { $regex: new RegExp(`^${item_name}$`, 'i') } });
+        if (!existing) {
+            return res.status(404).json({ error: `Menu item "${item_name}" not found. Upload CSV first to populate the menu.` });
+        }
+
+        const previousPrice = existing.selling_price;
+        existing.original_price = existing.original_price ?? previousPrice; // only store first original
+        existing.selling_price = Number(new_price);
+        existing.is_price_updated = true;
+        await existing.save();
+
+        res.json({
+            success: true,
+            message: `Price for "${item_name}" updated from ₹${previousPrice} → ₹${new_price}`,
+            item: existing
+        });
+    } catch (error) {
+        console.error('approvePricing error:', error);
+        res.status(500).json({ error: 'Failed to approve pricing' });
+    }
+};
+
+// ── List items whose price was updated by admin ───────────────────────────────
+export const getApprovedPricing = async (req, res) => {
+    try {
+        const items = await MenuItem.find({ is_price_updated: true }).lean();
+        res.json(items);
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to fetch approved pricing' });
+    }
+};
+
+// ── Admin reverts a price back to original ────────────────────────────────────
+export const revertPricing = async (req, res) => {
+    try {
+        const item = await MenuItem.findById(req.params.id);
+        if (!item) return res.status(404).json({ error: 'Item not found' });
+        if (item.original_price != null) {
+            item.selling_price = item.original_price;
+            item.original_price = undefined;
+            item.is_price_updated = false;
+            await item.save();
+        }
+        res.json({ success: true, message: `Price reverted for "${item.item_name}"`, item });
+    } catch (error) {
+        res.status(500).json({ error: 'Failed to revert price' });
     }
 };

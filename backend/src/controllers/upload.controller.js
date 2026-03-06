@@ -31,8 +31,9 @@ export const uploadAndAnalyze = async (req, res) => {
             return res.status(400).json({ error: 'Sales CSV is empty or malformed' });
         }
 
-        // 2. Persist to MongoDB (clear previous data for this restaurant)
-        await MenuItem.deleteMany({ restaurantId });
+        // 2. Persist to MongoDB
+        // Only delete "raw" menu items — preserve admin-approved combos and price overrides
+        await MenuItem.deleteMany({ restaurantId, isCombo: { $ne: true }, is_price_updated: { $ne: true } });
         await SalesRecord.deleteMany({ restaurantId });
 
         const menuDocs = menuData.map(item => ({ ...item, restaurantId }));

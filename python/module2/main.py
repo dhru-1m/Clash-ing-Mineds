@@ -267,6 +267,7 @@ async def voice_order_from_transcript(req: VoiceOrderRequest) -> dict:
 
     # 5. Create KOT
     now = datetime.now()
+    utcnow = datetime.utcnow()
     session_id = req.session_id or f"SESS_MIC_{_random_suffix(8)}"
     order_id = f"ORD_MIC_{now.strftime('%Y%m%d%H%M%S')}"
     kot_id = f"KOT{now.strftime('%Y%m%d%H%M%S')}_{_random_suffix()}"
@@ -283,7 +284,7 @@ async def voice_order_from_transcript(req: VoiceOrderRequest) -> dict:
         "items": order_items,
         "items_display": items_display,
         "created_at": now.isoformat(),
-        "status": "sent_to_kitchen",
+        "status": "pending",
         "estimated_prep_minutes": 15,
         "language_detected": lang,
         "total_value": round(subtotal, 2),
@@ -304,7 +305,18 @@ async def voice_order_from_transcript(req: VoiceOrderRequest) -> dict:
 
     # Save order to MongoDB
     try:
+        # Get next order number exactly like Mongoose Counter
+        counter = db["counters"].find_one_and_update(
+            {"id": "orderNumber"},
+            {"$inc": {"seq": 1}},
+            upsert=True,
+            return_document=True
+        )
+        order_number = counter.get("seq", 1) if counter else 1
+
         db["orders"].insert_one({
+            "orderNumber": order_number,
+            "tableNumber": "Takeaway",
             "order_id": order_id,
             "session_id": session_id,
             "source": "voice",
@@ -313,9 +325,10 @@ async def voice_order_from_transcript(req: VoiceOrderRequest) -> dict:
             "items": order_items,
             "subtotal": round(subtotal, 2),
             "total_value": round(subtotal, 2),
-            "status": "sent_to_kitchen",
+            "status": "pending",
             "confidence_score": 0.93,
-            "created_at": now.isoformat(),
+            "createdAt": utcnow,
+            "updatedAt": utcnow,
         })
     except Exception as e:
         print(f"⚠️  Could not save order to MongoDB: {e}")

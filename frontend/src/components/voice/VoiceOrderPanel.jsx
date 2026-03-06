@@ -45,6 +45,37 @@ export default function VoiceOrderPanel() {
         finalRef.current = ''
     }
 
+    // Listen for custom event from CustomerMenuPanel
+    useEffect(() => {
+        const handleAddItem = (e) => {
+            const item = e.detail;
+            // Stop recording if active
+            recogRef.current?.stop();
+            clearInterval(timerRef.current);
+            recogRef.current = null;
+            // Reset result/error state but keep accumulated manualText
+            setStep(STEP.IDLE);
+            setInputMode('text');
+            setError('');
+            setResult(null);
+            setUpsellAnswer(null);
+            setLiveText('');
+            setRecordSeconds(0);
+            finalRef.current = '';
+
+            setManualText(prev => {
+                const addText = `1 ${item.item_name}`;
+                if (prev && prev.trim()) {
+                    return `${prev}, ${addText}`;
+                }
+                return addText;
+            });
+        };
+
+        window.addEventListener('vo-add-item', handleAddItem);
+        return () => window.removeEventListener('vo-add-item', handleAddItem);
+    }, []);
+
     const startRecording = useCallback(() => {
         if (!hasSpeechAPI) {
             setInputMode('text')

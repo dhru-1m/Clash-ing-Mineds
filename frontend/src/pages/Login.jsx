@@ -16,8 +16,12 @@ export default function Login() {
         setError('');
         setLoading(true);
         try {
-            await login(form.email, form.password);
-            navigate('/dashboard');
+            const result = await login(form.email, form.password);
+            if (result.user?.role === 'customer') {
+                navigate('/order');
+            } else {
+                navigate('/dashboard');
+            }
         } catch (err) {
             setError(err.response?.data?.error || 'Login failed');
         } finally {

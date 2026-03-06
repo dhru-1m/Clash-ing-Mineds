@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import StatusBadge from './StatusBadge';
 import { Trash2, CheckCircle2, Play, CircleDot } from 'lucide-react';
 
-const OrderCard = ({ order, actionLabel, nextStatus, onAction, onCancel }) => {
+const OrderCard = ({ order, actionLabel, nextStatus, onAction, onCancel, readOnly = false }) => {
     const [loading, setLoading] = useState(false);
 
     const handleAction = async () => {
@@ -69,29 +69,43 @@ const OrderCard = ({ order, actionLabel, nextStatus, onAction, onCancel }) => {
                     <div style={{ fontWeight: 700, fontSize: '1rem' }}>₹{order.total_value}</div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
-                    <button
-                        className="btn btn-sm btn-ghost"
-                        onClick={handleCancel}
-                        disabled={loading}
-                        style={{ color: 'var(--danger)', padding: '6px' }}
-                    >
-                        <Trash2 size={16} />
-                        <span style={{ marginLeft: '4px' }}>Cancel</span>
-                    </button>
+                {!readOnly ? (
+                    <div style={{ display: 'flex', gap: '8px' }}>
+                        <button
+                            className="btn btn-sm btn-ghost"
+                            onClick={handleCancel}
+                            disabled={loading}
+                            style={{ color: 'var(--danger)', padding: '6px' }}
+                        >
+                            <Trash2 size={16} />
+                            <span style={{ marginLeft: '4px' }}>Cancel</span>
+                        </button>
 
-                    <button
-                        className="btn btn-sm btn-primary"
-                        onClick={handleAction}
-                        disabled={loading}
-                        style={{ padding: '6px 12px' }}
-                    >
-                        {nextStatus === 'confirmed' && <CheckCircle2 size={14} style={{ marginRight: '6px' }} />}
-                        {nextStatus === 'preparing' && <Play size={14} style={{ marginRight: '6px' }} />}
-                        {nextStatus === 'done' && <CircleDot size={14} style={{ marginRight: '6px' }} />}
-                        {actionLabel}
-                    </button>
-                </div>
+                        <button
+                            className="btn btn-sm btn-primary"
+                            onClick={handleAction}
+                            disabled={loading}
+                            style={{ padding: '6px 12px' }}
+                        >
+                            {nextStatus === 'confirmed' && <CheckCircle2 size={14} style={{ marginRight: '6px' }} />}
+                            {nextStatus === 'preparing' && <Play size={14} style={{ marginRight: '6px' }} />}
+                            {nextStatus === 'done' && <CircleDot size={14} style={{ marginRight: '6px' }} />}
+                            {actionLabel}
+                        </button>
+                    </div>
+                ) : (
+                    <span style={{
+                        fontSize: '11px',
+                        fontWeight: 700,
+                        color: '#22c55e',
+                        background: 'rgba(34,197,94,0.1)',
+                        border: '1px solid rgba(34,197,94,0.3)',
+                        borderRadius: '6px',
+                        padding: '4px 10px',
+                    }}>
+                        ✓ {order.status === 'cancelled' ? 'Cancelled' : 'Completed'}
+                    </span>
+                )}
             </div>
         </div>
     );

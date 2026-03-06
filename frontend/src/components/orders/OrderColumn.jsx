@@ -1,12 +1,14 @@
 import React from 'react';
 import OrderCard from './OrderCard';
 
-const OrderColumn = ({ title, color, orders, icon, actionLabel, nextStatus, onAction }) => {
+const OrderColumn = ({ title, color, orders, icon, actionLabel, nextStatus, onAction, readOnly = false }) => {
     const colorMap = {
         yellow: '#f59e0b',
         blue: '#38bdf8',
-        orange: '#f97316'
+        orange: '#f97316',
+        green: '#22c55e'
     };
+
 
     const accentColor = colorMap[color] || colorMap.orange;
 
@@ -74,6 +76,7 @@ const OrderColumn = ({ title, color, orders, icon, actionLabel, nextStatus, onAc
                             actionLabel={actionLabel}
                             nextStatus={nextStatus}
                             onAction={onAction}
+                            readOnly={readOnly}
                         />
                     ))
                 )}

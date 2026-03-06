@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema({
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     restaurantId: { type: mongoose.Schema.Types.ObjectId, ref: 'Restaurant' },
-    role: { type: String, enum: ['owner', 'manager'], default: 'owner' },
+    role: { type: String, enum: ['owner', 'manager', 'customer'], default: 'owner' },
     refreshToken: { type: String },
     createdAt: { type: Date, default: Date.now }
 });

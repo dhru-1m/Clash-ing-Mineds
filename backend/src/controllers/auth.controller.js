@@ -20,31 +20,40 @@ const generateRefreshToken = (user) => {
 
 export const register = async (req, res) => {
     try {
-        const { name, email, password, restaurantName, city } = req.body;
+        const { name, email, password, restaurantName, city, role } = req.body;
 
         const existingUser = await User.findOne({ email: email.toLowerCase() });
         if (existingUser) {
             return res.status(400).json({ error: 'Email already registered' });
         }
 
-        // Create restaurant first
-        const restaurant = await Restaurant.create({
-            name: restaurantName || `${name}'s Restaurant`,
-            city: city || ''
-        });
+        const userRole = role === 'customer' ? 'customer' : 'owner';
+        let restaurant = null;
+        let restaurantId = null;
+
+        // Only create a restaurant for owner/manager roles
+        if (userRole !== 'customer') {
+            restaurant = await Restaurant.create({
+                name: restaurantName || `${name}'s Restaurant`,
+                city: city || ''
+            });
+            restaurantId = restaurant._id;
+        }
 
         // Create user
         const user = await User.create({
             name,
             email: email.toLowerCase(),
             passwordHash: password,
-            restaurantId: restaurant._id,
-            role: 'owner'
+            restaurantId,
+            role: userRole
         });
 
-        // Link owner
-        restaurant.ownerId = user._id;
-        await restaurant.save();
+        // Link owner if restaurant was created
+        if (restaurant) {
+            restaurant.ownerId = user._id;
+            await restaurant.save();
+        }
 
         // Generate tokens
         const accessToken = generateAccessToken(user);
@@ -69,7 +78,7 @@ export const register = async (req, res) => {
                 email: user.email,
                 role: user.role,
                 restaurantId: user.restaurantId,
-                restaurantName: restaurant.name
+                restaurantName: restaurant?.name || ''
             }
         });
     } catch (error) {

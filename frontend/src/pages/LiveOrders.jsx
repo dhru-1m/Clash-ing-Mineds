@@ -4,11 +4,12 @@ import OrderColumn from '../components/orders/OrderColumn';
 import { AlertCircle, RefreshCw } from 'lucide-react';
 
 export default function LiveOrders() {
-    const { orders, lastUpdated, loading, error, updateStatus, refresh } = useOrders();
+    const { orders, doneOrders, lastUpdated, loading, error, updateStatus, refresh } = useOrders();
 
     const pending = orders.filter(o => o.status === 'pending');
     const confirmed = orders.filter(o => o.status === 'confirmed');
     const preparing = orders.filter(o => o.status === 'preparing');
+    // doneOrders comes pre-filtered from context (status: done or cancelled)
 
     const formatTime = (date) => {
         if (!date) return '';
@@ -19,8 +20,8 @@ export default function LiveOrders() {
         return (
             <div style={{ padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                 <div className="skeleton" style={{ height: 40, width: 200 }} />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', marginTop: '1rem' }}>
-                    {[1, 2, 3].map(i => <div key={i} className="skeleton" style={{ height: 500, borderRadius: 'var(--radius-lg)' }} />)}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginTop: '1rem' }}>
+                    {[1, 2, 3, 4].map(i => <div key={i} className="skeleton" style={{ height: 500, borderRadius: 'var(--radius-lg)' }} />)}
                 </div>
             </div>
         );
@@ -39,7 +40,7 @@ export default function LiveOrders() {
                         fontSize: '12px',
                         fontWeight: 700
                     }}>
-                        {orders.length}
+                        {orders.length} active
                     </span>
                 </div>
                 <button
@@ -73,7 +74,7 @@ export default function LiveOrders() {
                 )}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', alignItems: 'start' }}>
                 <OrderColumn
                     title="PENDING"
                     color="yellow"
@@ -100,6 +101,16 @@ export default function LiveOrders() {
                     actionLabel="Mark Done"
                     nextStatus="done"
                     onAction={updateStatus}
+                />
+                <OrderColumn
+                    title="DONE"
+                    color="green"
+                    icon="🎉"
+                    orders={doneOrders}
+                    actionLabel={null}
+                    nextStatus={null}
+                    onAction={() => { }}
+                    readOnly={true}
                 />
             </div>
         </div>
