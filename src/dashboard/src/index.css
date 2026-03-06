@@ -1,0 +1,106 @@
+/* Petpooja AI Copilot — Global Styles */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #0a1628;
+  --bg-secondary: #0f1e35;
+  --bg-card: #132033;
+  --bg-card-hover: #1a2d47;
+  --border: #1e3a5f;
+  --border-light: #243f61;
+
+  --accent-orange: #FF6B35;
+  --accent-teal: #00C9A7;
+  --accent-purple: #7B61FF;
+  --accent-gold: #FFB547;
+  --accent-red: #FF4757;
+  --accent-green: #2ECC71;
+
+  --text-primary: #e8f0fe;
+  --text-secondary: #8ba4c4;
+  --text-muted: #4a6585;
+
+  --star-color: #00C9A7;
+  --puzzle-color: #7B61FF;
+  --solid-color: #4A9EFF;
+  --watch-color: #FFB547;
+  --trap-color: #FF6B35;
+  --dog-color: #FF4757;
+
+  --font-main: 'Inter', sans-serif;
+  --font-display: 'Space Grotesk', sans-serif;
+
+  --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.4);
+  --shadow-glow-teal: 0 0 20px rgba(0, 201, 167, 0.15);
+  --shadow-glow-orange: 0 0 20px rgba(255, 107, 53, 0.15);
+  --shadow-glow-purple: 0 0 20px rgba(123, 97, 255, 0.15);
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: hidden;
+  height: 100vh;
+  width: 100vw;
+}
+
+#root {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-secondary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-light); }
+
+/* Utility */
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.no-select { user-select: none; }
+
+/* Animations */
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4); }
+  50% { opacity: 0.8; box-shadow: 0 0 0 6px rgba(46, 204, 113, 0); }
+}
+
+@keyframes slideInTop {
+  from { opacity: 0; transform: translateY(-20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.animate-slide-in { animation: slideInTop 0.4s ease forwards; }
+.animate-fade-in { animation: fadeIn 0.3s ease forwards; }
+.animate-count { animation: countUp 0.4s ease forwards; }

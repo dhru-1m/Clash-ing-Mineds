@@ -1,0 +1,196 @@
+[
+  {
+    "test_id": "TC001",
+    "language": "english",
+    "raw_transcript": "Hi I'd like one paneer tikka and two garlic naans please",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU001", "name": "Paneer Tikka", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU025", "name": "Garlic Naan", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC002",
+    "language": "hindi",
+    "raw_transcript": "ek dal makhani aur do garlic naan chahiye",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU009", "name": "Dal Makhani", "quantity": 1, "size": "full", "spice": null},
+      {"sku_id": "SKU025", "name": "Garlic Naan", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC003",
+    "language": "hinglish",
+    "raw_transcript": "bhai ek veg biryani aur ek sweet lassi do na",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU010", "name": "Veg Biryani", "quantity": 1, "size": "full", "spice": null},
+      {"sku_id": "SKU040", "name": "Sweet Lassi", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC004",
+    "language": "english",
+    "raw_transcript": "I want one medium spicy paneer butter masala and two butter rotis",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU011", "name": "Paneer Butter Masala", "quantity": 1, "size": "full", "spice": "medium"},
+      {"sku_id": "SKU027", "name": "Butter Roti", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC005",
+    "language": "english",
+    "raw_transcript": "Can I get a half portion palak paneer and one jeera rice",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU012", "name": "Palak Paneer", "quantity": 1, "size": "half", "spice": null},
+      {"sku_id": "SKU023", "name": "Jeera Rice", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC006",
+    "language": "english",
+    "raw_transcript": "Three masala chai please",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU039", "name": "Masala Chai", "quantity": 3, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC007",
+    "language": "english",
+    "raw_transcript": "I would like one rajma masala hot spicy with two laccha paratha and one sweet lassi",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU019", "name": "Rajma Masala", "quantity": 1, "size": "full", "spice": "hot"},
+      {"sku_id": "SKU028", "name": "Laccha Paratha", "quantity": 2, "size": "regular", "spice": null},
+      {"sku_id": "SKU040", "name": "Sweet Lassi", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC008",
+    "language": "english",
+    "raw_transcript": "One gulab jamun and one mango lassi to finish please",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU032", "name": "Gulab Jamun", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU040", "name": "Mango Lassi", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC009",
+    "language": "hindi",
+    "raw_transcript": "ek paneer tikka aur teen masala chai lana bhai",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU001", "name": "Paneer Tikka", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU039", "name": "Masala Chai", "quantity": 3, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC010",
+    "language": "hindi",
+    "raw_transcript": "bhaiya do roti aur ek dal tadka dena",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU027", "name": "Butter Roti", "quantity": 2, "size": "regular", "spice": null},
+      {"sku_id": "SKU021", "name": "Dal Tadka", "quantity": 1, "size": "full", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC011",
+    "language": "hindi",
+    "raw_transcript": "ek rajma masala full aur do butter roti chahiye",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU019", "name": "Rajma Masala", "quantity": 1, "size": "full", "spice": null},
+      {"sku_id": "SKU027", "name": "Butter Roti", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC012",
+    "language": "hindi",
+    "raw_transcript": "khana khane ke baad ek masala chai chahiye",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU039", "name": "Masala Chai", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC013",
+    "language": "hindi",
+    "raw_transcript": "ek hara bhara kabab aur do veg spring rolls lao",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU002", "name": "Hara Bhara Kabab", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU004", "name": "Veg Spring Rolls", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC014",
+    "language": "hindi",
+    "raw_transcript": "bhai ek sweet lassi aur ek gulab jamun add karo order mein",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU040", "name": "Sweet Lassi", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU032", "name": "Gulab Jamun", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC015",
+    "language": "hinglish",
+    "raw_transcript": "bhai ek paneer butter masala full aur do garlic naan chahiye",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU011", "name": "Paneer Butter Masala", "quantity": 1, "size": "full", "spice": null},
+      {"sku_id": "SKU025", "name": "Garlic Naan", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC016",
+    "language": "hinglish",
+    "raw_transcript": "yaar ek chana masala aur two jeera rice dena please",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU015", "name": "Chana Masala", "quantity": 1, "size": "full", "spice": null},
+      {"sku_id": "SKU023", "name": "Jeera Rice", "quantity": 2, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC017",
+    "language": "hinglish",
+    "raw_transcript": "ek rasmalai aur ek cold coffee le aao bhai",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU033", "name": "Rasmalai 2 pcs", "quantity": 1, "size": "regular", "spice": null},
+      {"sku_id": "SKU043", "name": "Cold Coffee", "quantity": 1, "size": "regular", "spice": null}
+    ]
+  },
+  {
+    "test_id": "TC018",
+    "language": "hinglish",
+    "raw_transcript": "makhani paneer chahiye, ek full portion",
+    "expected_intent": "unclear",
+    "expected_items": [],
+    "ambiguity": "makhani could be Paneer Butter Masala or Paneer Lababdar — clarification needed"
+  },
+  {
+    "test_id": "TC019",
+    "language": "hinglish",
+    "raw_transcript": "ek lassi chahiye",
+    "expected_intent": "unclear",
+    "expected_items": [],
+    "ambiguity": "lassi type not specified — could be Sweet Lassi or Mango Lassi"
+  },
+  {
+    "test_id": "TC020",
+    "language": "hinglish",
+    "raw_transcript": "extra spicy paneer tikka please",
+    "expected_intent": "place_order",
+    "expected_items": [
+      {"sku_id": "SKU001", "name": "Paneer Tikka", "quantity": 1, "size": "regular", "spice": "hot"}
+    ]
+  }
+]
