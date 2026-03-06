@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic
+pandas
+numpy
+mlxtend
+rapidfuzz
+langdetect
+openai
+python-dotenv
+websockets
+pytest
+httpx
+python-multipart
+motor
+pymongo

@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+pydantic
+pandas
+numpy
+mlxtend
+python-dotenv
+pymongo
+python-multipart
