@@ -78,3 +78,5 @@ const start = async () => {
 };
 
 start();
+
+// trigger restart 2

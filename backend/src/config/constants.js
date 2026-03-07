@@ -3,10 +3,10 @@ export const MARGIN_THRESHOLD = 60;
 export const POPULARITY_THRESHOLD = 50;
 
 // Combo engine settings
-export const MIN_SUPPORT = 0.02;       // 2% of transactions (was 0.08)
-export const MIN_CONFIDENCE = 0.15;    // 15% confidence (was 0.3)
-export const MIN_LIFT = 1.1;           // slightly correlated (was 1.2)
-export const MAX_COMBOS = 20;          // show up to 20 combos (was 8)
+export const MIN_SUPPORT = 0.005;      // 0.5% of transactions — low threshold for sparse data
+export const MIN_CONFIDENCE = 0.05;    // 5% confidence — allow weaker pairs through, scoring handles ranking
+export const MIN_LIFT = 1.05;          // very slightly correlated — let scoring decide quality
+export const MAX_COMBOS = 30;          // show up to 30 combos
 export const DEFAULT_COMBO_DISCOUNT = 0.10;
 
 // Price optimizer settings
