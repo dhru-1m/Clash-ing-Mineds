@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useTheme } from '../hooks/useTheme.js';
 import CustomerMenuPanel from '../components/menu/CustomerMenuPanel.jsx';
+import CartSuggestions from '../components/menu/CartSuggestions.jsx';
 import { LogOut, Moon, Sun, Sparkles, ShoppingCart, Mic, MicOff, Trash2, Plus, Minus, CheckCircle, RotateCcw } from 'lucide-react';
 
 const API = '/api';
@@ -35,21 +36,32 @@ export default function CustomerOrderPage() {
     const [cart, setCart] = useState([]);
     const [cartOrderStatus, setCartOrderStatus] = useState(null); // null|loading|success|error
     const [cartError, setCartError] = useState('');
+    const [menuItems, setMenuItems] = useState([]);
 
     // ── Voice state ──────────────────────────────────────────────
-    const [voiceStep, setVoiceStep] = useState('idle'); // idle | recording | processing | done | error
+    const [voiceStep, setVoiceStep] = useState('idle'); // idle | recording | processing | confirm | done | error
     const [liveText, setLiveText] = useState('');
     const [finalTranscript, setFinalTranscript] = useState('');
     const [voiceResult, setVoiceResult] = useState(null);
     const [voiceError, setVoiceError] = useState('');
     const [recSeconds, setRecSeconds] = useState(0);
     const [language, setLanguage] = useState('auto');
+    const [voiceItems, setVoiceItems] = useState([]); // editable parsed items
+    const [voiceOrderStatus, setVoiceOrderStatus] = useState(null); // null|loading|success|error
 
     const recogRef = useRef(null);
     const timerRef = useRef(null);
     const finalRef = useRef('');
 
     useEffect(() => () => { recogRef.current?.stop(); clearInterval(timerRef.current); }, []);
+
+    // Fetch menu items for suggestion engine
+    useEffect(() => {
+        fetch(`${API}/voice/menu`)
+            .then(r => r.json())
+            .then(d => { if (d.menu) setMenuItems(d.menu); })
+            .catch(() => { });
+    }, []);
 
     const handleLogout = async () => { await logout(); navigate('/login'); };
 
@@ -122,19 +134,74 @@ export default function CustomerOrderPage() {
         if (!text) { setVoiceStep('idle'); setVoiceError('Nothing heard — tap the mic and speak clearly.'); return; }
         setFinalTranscript(text); setVoiceStep('processing');
         try {
-            const resp = await fetch(`${API}/voice/order`, {
+            // Use parse-only endpoint (no order created yet)
+            const resp = await fetch(`${API}/voice/parse`, {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ transcript: text, language }),
             });
             const data = await resp.json();
-            if (!resp.ok || !data.success) throw new Error(data.response_text || data.error || 'Could not process order');
-            setVoiceResult(data); setVoiceStep('done');
+            if (!resp.ok || !data.success || !data.items?.length) {
+                throw new Error(data.response_text || data.error || 'Could not understand the order.');
+            }
+            // Set parsed items for confirmation
+            setVoiceItems(data.items.map(i => ({
+                sku_id: i.sku_id,
+                item_name: i.item_name,
+                quantity: i.quantity || 1,
+                unit_price: i.unit_price || 0,
+                line_total: i.line_total || (i.unit_price * (i.quantity || 1)),
+            })));
+            setVoiceStep('confirm');
         } catch (e) { setVoiceError(e.message); setVoiceStep('error'); }
     }, [liveText, language]);
+
+    // ── Voice item editing helpers ────────────────────────────────
+    const voiceQty = useCallback((skuId, delta) => {
+        setVoiceItems(prev => prev.map(i =>
+            i.sku_id === skuId
+                ? { ...i, quantity: Math.max(1, i.quantity + delta), line_total: i.unit_price * Math.max(1, i.quantity + delta) }
+                : i
+        ));
+    }, []);
+
+    const voiceRemove = useCallback((skuId) => {
+        setVoiceItems(prev => prev.filter(i => i.sku_id !== skuId));
+    }, []);
+
+    const voiceAddSuggestion = useCallback((menuItem) => {
+        setVoiceItems(prev => {
+            const existing = prev.find(i => i.sku_id === menuItem.sku_id);
+            if (existing) return prev.map(i => i.sku_id === menuItem.sku_id ? { ...i, quantity: i.quantity + 1, line_total: i.unit_price * (i.quantity + 1) } : i);
+            return [...prev, { sku_id: menuItem.sku_id, item_name: menuItem.item_name, quantity: 1, unit_price: menuItem.price, line_total: menuItem.price }];
+        });
+    }, []);
+
+    const voiceTotal = voiceItems.reduce((s, i) => s + i.line_total, 0);
+
+    const confirmVoiceOrder = useCallback(async () => {
+        if (!voiceItems.length) return;
+        setVoiceOrderStatus('loading');
+        try {
+            const items = voiceItems.map(i => ({ item_name: i.item_name, quantity: i.quantity, price: i.unit_price, line_total: i.line_total, sku_id: i.sku_id }));
+            const resp = await fetch(`${API}/orders`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source: 'voice', items, subtotal: voiceTotal, total_value: voiceTotal, status: 'pending', language_detected: language, tableNumber: 'Dine-in' }),
+            });
+            const data = await resp.json();
+            if (!resp.ok) throw new Error(data.error || 'Order failed');
+            setVoiceResult(data);
+            setVoiceStep('done');
+            setVoiceOrderStatus(null);
+        } catch (e) {
+            setVoiceError(e.message);
+            setVoiceOrderStatus('error');
+        }
+    }, [voiceItems, voiceTotal, language]);
 
     const resetVoice = () => {
         recogRef.current?.stop(); clearInterval(timerRef.current); recogRef.current = null;
         setVoiceStep('idle'); setLiveText(''); setFinalTranscript(''); setVoiceResult(null); setVoiceError(''); setRecSeconds(0); finalRef.current = '';
+        setVoiceItems([]); setVoiceOrderStatus(null);
     };
 
     // ─────────────────── RENDER ───────────────────────────────────
@@ -202,6 +269,10 @@ export default function CustomerOrderPage() {
                             )}
 
                             <div style={{ flex: 1, overflowY: 'auto', padding: '0.75rem 1.25rem' }}>
+                                {/* Smart Suggestions */}
+                                {cart.length > 0 && (
+                                    <CartSuggestions cart={cart} menuItems={menuItems} onAddItem={addToCart} />
+                                )}
                                 {cart.length === 0 ? (
                                     <div style={{ textAlign: 'center', padding: '3rem 1rem', color: 'var(--text-muted)' }}>
                                         <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🛒</div>
@@ -312,24 +383,87 @@ export default function CustomerOrderPage() {
                             </div>
                         )}
 
+                        {/* ── CONFIRM (editable items + suggestions) ── */}
+                        {voiceStep === 'confirm' && voiceItems.length > 0 && (
+                            <div style={{ maxWidth: 500, width: '100%' }}>
+                                <div style={{ textAlign: 'center', marginBottom: '1.25rem' }}>
+                                    <div style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>📋</div>
+                                    <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.3rem', marginBottom: '0.25rem' }}>Review Your Order</h2>
+                                    <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Adjust quantities, add suggestions, then confirm</p>
+                                </div>
+
+                                {/* Editable items list */}
+                                <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-lg)', overflow: 'hidden', marginBottom: '1rem' }}>
+                                    {voiceItems.map((item, i) => (
+                                        <div key={item.sku_id || i} style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '0.75rem 1rem', borderBottom: i < voiceItems.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
+                                                <div style={{ fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.item_name}</div>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>₹{item.unit_price} × {item.quantity} = <strong style={{ color: '#FFB84D' }}>₹{item.line_total.toFixed(0)}</strong></div>
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                                                <button onClick={() => voiceQty(item.sku_id, -1)} style={{ width: 26, height: 26, borderRadius: '50%', border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>−</button>
+                                                <span style={{ fontSize: '14px', fontWeight: 700, minWidth: 18, textAlign: 'center' }}>{item.quantity}</span>
+                                                <button onClick={() => voiceQty(item.sku_id, 1)} style={{ width: 26, height: 26, borderRadius: '50%', border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '14px' }}>+</button>
+                                                <button onClick={() => voiceRemove(item.sku_id)} style={{ width: 26, height: 26, borderRadius: '50%', border: 'none', background: 'rgba(239,68,68,0.1)', color: '#ef4444', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', marginLeft: 2 }}><Trash2 size={11} /></button>
+                                            </div>
+                                        </div>
+                                    ))}
+
+                                    {/* Total */}
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '0.75rem 1rem', borderTop: '1px solid var(--border)', background: 'rgba(255,255,255,0.02)' }}>
+                                        <span style={{ fontWeight: 700 }}>Total</span>
+                                        <span style={{ fontWeight: 800, color: '#FFB84D', fontSize: '1.1rem' }}>₹{voiceTotal.toFixed(0)}</span>
+                                    </div>
+                                </div>
+
+                                {/* Smart Suggestions */}
+                                {menuItems.length > 0 && (
+                                    <div style={{ marginBottom: '1rem' }}>
+                                        <CartSuggestions
+                                            cart={voiceItems.map(i => ({ item: { item_name: i.item_name, category: '', sku_id: i.sku_id, price: i.unit_price }, quantity: i.quantity }))}
+                                            menuItems={menuItems}
+                                            onAddItem={voiceAddSuggestion}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Error message */}
+                                {voiceOrderStatus === 'error' && (
+                                    <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 'var(--radius-md)', padding: '0.5rem 0.75rem', fontSize: '12px', color: '#ef4444', marginBottom: '0.75rem', textAlign: 'center' }}>{voiceError}</div>
+                                )}
+
+                                {/* Action buttons */}
+                                <div style={{ display: 'flex', gap: '0.75rem' }}>
+                                    <button onClick={resetVoice}
+                                        style={{ flex: 1, padding: '0.75rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '14px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}>
+                                        <RotateCcw size={14} /> Cancel
+                                    </button>
+                                    <button onClick={confirmVoiceOrder} disabled={voiceOrderStatus === 'loading' || voiceItems.length === 0}
+                                        style={{ flex: 2, padding: '0.75rem', background: voiceOrderStatus === 'loading' ? 'rgba(34,197,94,0.3)' : 'linear-gradient(135deg,#22c55e,#4ade80)', border: 'none', borderRadius: 'var(--radius-md)', color: '#fff', fontWeight: 700, fontSize: '14px', cursor: voiceOrderStatus === 'loading' ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                                        {voiceOrderStatus === 'loading' ? '⏳ Placing...' : <><CheckCircle size={16} /> Confirm Order — ₹{voiceTotal.toFixed(0)}</>}
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
                         {/* ── DONE (success) ── */}
                         {voiceStep === 'done' && voiceResult && (
                             <div style={{ textAlign: 'center', maxWidth: 440, width: '100%' }}>
                                 <div style={{ fontSize: '3.5rem', marginBottom: '0.75rem' }}>🎉</div>
                                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: '#22c55e', marginBottom: '0.25rem' }}>Order Placed!</h2>
-                                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>KOT: <code style={{ color: '#FFB84D' }}>{voiceResult.kot_id}</code></p>
+                                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>Order #{voiceResult.orderNumber}</p>
 
                                 {/* Order summary */}
                                 <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', padding: '1rem', textAlign: 'left', marginBottom: '1.5rem' }}>
-                                    {voiceResult.order?.items?.map((item, i) => (
+                                    {voiceItems.map((item, i) => (
                                         <div key={i} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '0.4rem' }}>
                                             <span>{item.quantity}× {item.item_name}</span>
-                                            <span style={{ color: 'var(--text-secondary)' }}>₹{item.line_total?.toFixed(0)}</span>
+                                            <span style={{ color: 'var(--text-secondary)' }}>₹{item.line_total.toFixed(0)}</span>
                                         </div>
                                     ))}
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, marginTop: '0.75rem', paddingTop: '0.5rem', borderTop: '1px solid var(--border)' }}>
                                         <span>Total</span>
-                                        <span style={{ color: '#FFB84D' }}>₹{voiceResult.order?.total_value?.toFixed(0)}</span>
+                                        <span style={{ color: '#FFB84D' }}>₹{voiceTotal.toFixed(0)}</span>
                                     </div>
                                 </div>
 

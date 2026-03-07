@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Info } from 'lucide-react';
+import { Search, Info, Package } from 'lucide-react';
 
 const API = '/api/voice';
 
@@ -152,8 +152,8 @@ export default function CustomerMenuPanel({ onAddItem }) {
                             justifyContent: 'space-between',
                             alignItems: 'flex-start',
                             padding: '1rem',
-                            background: 'var(--bg-primary)',
-                            border: '1px solid var(--border)',
+                            background: item.isCombo ? 'rgba(232,151,44,0.04)' : 'var(--bg-primary)',
+                            border: item.isCombo ? '1px solid rgba(232,151,44,0.25)' : '1px solid var(--border)',
                             borderRadius: 'var(--radius-md)',
                             gap: '1rem',
                             transition: 'border-color 0.2s',
@@ -163,11 +163,27 @@ export default function CustomerMenuPanel({ onAddItem }) {
                             `}</style>
 
                             <div style={{ flex: 1 }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px', flexWrap: 'wrap' }}>
                                     <h3 style={{ fontSize: 'var(--text-sm)', fontWeight: 600, margin: 0 }}>
                                         {item.item_name}
                                     </h3>
-                                    {item.is_bestseller && (
+                                    {item.isCombo && (
+                                        <span style={{
+                                            fontSize: '10px',
+                                            background: 'rgba(232,151,44,0.15)',
+                                            color: '#E8972C',
+                                            padding: '2px 7px',
+                                            borderRadius: '4px',
+                                            fontWeight: 700,
+                                            border: '1px solid rgba(232,151,44,0.3)',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            gap: '3px'
+                                        }}>
+                                            <Package size={9} /> Combo Deal
+                                        </span>
+                                    )}
+                                    {item.is_bestseller && !item.isCombo && (
                                         <span style={{
                                             fontSize: '10px',
                                             background: 'rgba(239, 68, 68, 0.1)',
@@ -181,7 +197,18 @@ export default function CustomerMenuPanel({ onAddItem }) {
                                     )}
                                 </div>
 
-                                {item.description && (
+                                {item.isCombo && item.combo_items && item.combo_items.length > 0 && (
+                                    <p style={{
+                                        fontSize: '11px',
+                                        color: 'var(--text-muted)',
+                                        margin: '0 0 6px 0',
+                                        lineHeight: 1.4,
+                                    }}>
+                                        Includes: {item.combo_items.join(' + ')}
+                                    </p>
+                                )}
+
+                                {!item.isCombo && item.description && (
                                     <p style={{
                                         fontSize: '12px',
                                         color: 'var(--text-muted)',
@@ -196,7 +223,7 @@ export default function CustomerMenuPanel({ onAddItem }) {
                                     </p>
                                 )}
 
-                                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                                <div style={{ fontSize: 'var(--text-sm)', fontWeight: 600, color: item.isCombo ? '#E8972C' : 'var(--text-primary)' }}>
                                     ₹{item.price}
                                 </div>
                             </div>

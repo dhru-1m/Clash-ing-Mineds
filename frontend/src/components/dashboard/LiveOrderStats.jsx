@@ -40,8 +40,8 @@ export default function LiveOrderStats() {
 
     useEffect(() => {
         fetchStats();
-        const t = setInterval(fetchStats, 15000); // refresh every 15s
-        return () => clearInterval(t);
+        // Note: no auto-interval — stats refresh only on page load or manual button click
+        // This prevents the overview KPIs from changing while an admin is reviewing analysis
     }, [fetchStats]);
 
     if (loading) {
